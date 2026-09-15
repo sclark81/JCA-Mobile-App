@@ -4,12 +4,6 @@
         <name>JCA.Mobile</name>
     </assembly>
     <members>
-        <member name="M:JCA.Mobile.Services.AuthService.RefreshDeviceRegistrationAsync">
-            <summary>
-            Gets the current FCM token and registers it with the server.
-            Called after login and when the FCM token is refreshed by the platform.
-            </summary>
-        </member>
         <member name="M:JCA.Mobile.Services.AuthService.UnregisterFcmTokenAsync">
             <summary>
             Unregisters the FCM token from the server. Called during logout.
