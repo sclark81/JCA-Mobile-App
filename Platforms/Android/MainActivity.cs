@@ -16,7 +16,7 @@ public class MainActivity : MauiAppCompatActivity
     {
         base.OnCreate(savedInstanceState);
 
-        if (FirebaseApp.Instance == null)
+        if (FirebaseApp.GetApps(this).Count == 0)
         {
             FirebaseApp.InitializeApp(this);
         }

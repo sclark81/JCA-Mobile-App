@@ -4,9 +4,21 @@
         <name>JCA.Mobile</name>
     </assembly>
     <members>
+        <member name="M:JCA.Mobile.AppShell.ApplyUserRolesAsync">
+            <summary>
+            Reads roles from the stored JWT and shows or hides tabs accordingly.
+            Call this after a successful login or token refresh.
+            </summary>
+        </member>
         <member name="M:JCA.Mobile.Services.AuthService.UnregisterFcmTokenAsync">
             <summary>
             Unregisters the FCM token from the server. Called during logout.
+            </summary>
+        </member>
+        <member name="M:JCA.Mobile.Services.AuthService.GetUserRolesAsync">
+            <summary>
+            Decodes the stored JWT access token and returns the list of role claims.
+            Roles are Google Workspace group names embedded by the server at login/refresh.
             </summary>
         </member>
         <member name="M:JCA.Mobile.Services.PushNotificationService.SubscribeToNotifications">

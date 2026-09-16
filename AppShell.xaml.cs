@@ -26,7 +26,7 @@ public partial class AppShell : Shell
     /// </summary>
     public async Task ApplyUserRolesAsync()
     {
-        IList<string> roles = await _authService.GetUserRolesAsync();
-        MaintenanceTab.IsVisible = roles.Contains(MaintenanceGroupName);
+        //IList<string> roles = await _authService.GetUserRolesAsync();
+        //MaintenanceTab.IsVisible = roles.Contains(MaintenanceGroupName);
     }
 }

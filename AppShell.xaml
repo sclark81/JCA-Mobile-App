@@ -17,7 +17,7 @@
     <!-- Main App TabBar (shown after authentication) -->
     <TabBar x:Name="MainTabBar"
             Route="MainPage"
-            Shell.BackgroundColor="{StaticResource Primary}">
+            Shell.BackgroundColor="{DynamicResource Primary}">
 
         <Tab Title="Home" Icon="home_icon.png">
             <ShellContent ContentTemplate="{DataTemplate local:MainPage}" />
