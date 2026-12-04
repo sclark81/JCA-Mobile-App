@@ -79,7 +79,7 @@ namespace JCA.Mobile
         {
             AuthService authService = sp.GetRequiredService<AuthService>();
             AuthenticatedHttpClientHandler handler = new AuthenticatedHttpClientHandler(authService);
-            return new AnnouncementService(new HttpClient(handler));
+            return new AnnouncementService(new HttpClient(handler), authService);
         });
         builder.Services.AddSingleton<MaintenanceService>(sp =>
         {

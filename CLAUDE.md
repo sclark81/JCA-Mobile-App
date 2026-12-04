@@ -27,7 +27,7 @@ Models in `Models/` mirror the server's `Data/Models/` classes as JSON contracts
 ## Auth flow
 
 1. `AuthService.LoginAsync` opens `WebAuthenticator` at `/api/auth/mobile-login`. The server runs Google sign-in and redirects to `com.jca.mobileapp://auth-callback` with `access_token`, `refresh_token`, `expires_in`, `user_email`, `user_name`.
-2. Tokens live in `SecureStorage`. The access token is a JWT (issuer `https://tools.jcadm.org`, audience `JCA-Mobile-App`); its role claims are Google Workspace group names.
+2. Tokens live in `SecureStorage`. The access token is a JWT (issuer `JaguarTools`, audience `JCAMobileApp`, per the server's `appsettings.json`); its role claims are Google Workspace group names.
 3. `AuthenticatedHttpClientHandler` attaches `Bearer` tokens, refreshes on expiry or 401, and sends the user to `//LoginPage` if refresh fails.
 4. Server mobile endpoints use the `MobileBearer` policy (JWT only); `AnnouncementsController` accepts cookie or JWT.
 

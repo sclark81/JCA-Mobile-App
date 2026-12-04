@@ -9,67 +9,88 @@
         <VerticalStackLayout Padding="20" Spacing="15">
             <ActivityIndicator IsRunning="{Binding IsBusy}" HorizontalOptions="Center" Color="#CC0000" />
 
+            <!-- Header -->
             <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto">
-                <Label Text="{Binding Ticket.Details}" FontSize="20" FontAttributes="Bold" Grid.Column="0" />
-                <Label Text="{Binding Ticket.Priority}" TextColor="{Binding Ticket.PriorityColor}" 
-                       FontAttributes="Bold" Grid.Column="1" HorizontalOptions="End" />
-                
-                <Label Text="{Binding Ticket.DateSubmitted, StringFormat='Submitted on {0:MM/dd/yyyy}'}" 
+                <Label Text="{Binding Ticket.Status}" FontSize="18" FontAttributes="Bold" TextColor="#1B3A5C" Grid.Column="0" />
+                <Label Text="{Binding Ticket.Priority}" TextColor="{Binding Ticket.PriorityColor}"
+                       FontAttributes="Bold" Grid.Column="1" HorizontalOptions="End"
+                       IsVisible="{Binding IsMaintenanceStaff}" />
+                <Label Text="{Binding Ticket.DateSubmitted, StringFormat='Submitted on {0:MM/dd/yyyy}'}"
                        FontSize="12" TextColor="#9CA3AF" Grid.Row="1" />
             </Grid>
 
-            <BoxView HeightRequest="1" Color="#E5E7EB" />
-
-            <!-- Submitter Info -->
-            <VerticalStackLayout Spacing="2">
+            <!-- Submitter Info (staff only) -->
+            <VerticalStackLayout Spacing="2" IsVisible="{Binding IsMaintenanceStaff}">
                 <Label Text="Submitted By" FontAttributes="Bold" FontSize="12" TextColor="#4B5563" />
                 <Label Text="{Binding Ticket.SubmittedBy}" FontSize="16" />
                 <Label Text="{Binding Ticket.SubmittedEmail}" FontSize="14" TextColor="#4B5563" />
             </VerticalStackLayout>
 
-            <Grid ColumnDefinitions="*, *" ColumnSpacing="20">
+            <BoxView HeightRequest="1" Color="#E5E7EB" />
+
+            <!-- Fields from the web Submit page (everyone) -->
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="15">
                 <VerticalStackLayout Grid.Column="0" Spacing="5">
-                    <Label Text="Location" FontAttributes="Bold" FontSize="14" />
-                    <Label Text="{Binding Ticket.Campus}" FontSize="16" />
-                    <Label Text="{Binding Ticket.Room}" FontSize="16" />
+                    <Label Text="Campus" FontAttributes="Bold" FontSize="14" />
+                    <Picker ItemsSource="{Binding CampusOptions}" SelectedItem="{Binding SelectedCampus}" BackgroundColor="White" />
                 </VerticalStackLayout>
 
                 <VerticalStackLayout Grid.Column="1" Spacing="5">
                     <Label Text="Category" FontAttributes="Bold" FontSize="14" />
-                    <Label Text="{Binding Ticket.Category}" FontSize="16" />
+                    <Picker ItemsSource="{Binding CategoryOptions}" SelectedItem="{Binding SelectedCategory}" BackgroundColor="White" />
                 </VerticalStackLayout>
             </Grid>
 
-            <!-- Image View/Capture -->
+            <VerticalStackLayout Spacing="5">
+                <Label Text="Location/Room" FontAttributes="Bold" FontSize="14" />
+                <Entry Text="{Binding Room}" BackgroundColor="White" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="5">
+                <HorizontalStackLayout Spacing="5">
+                    <CheckBox IsChecked="{Binding HasDueDate}" VerticalOptions="Center" />
+                    <Label Text="Due date" FontAttributes="Bold" FontSize="14" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <DatePicker Date="{Binding DueDate}" IsVisible="{Binding HasDueDate}" BackgroundColor="White" />
+            </VerticalStackLayout>
+
+            <VerticalStackLayout Spacing="5">
+                <Label Text="Details" FontAttributes="Bold" FontSize="14" />
+                <Editor Text="{Binding Details}" HeightRequest="120" BackgroundColor="White" />
+            </VerticalStackLayout>
+
             <Label Text="Photo" FontAttributes="Bold" FontSize="14" />
             <Frame Padding="0" HasShadow="False" BorderColor="#E5E7EB" CornerRadius="10">
                 <Image Source="{Binding SelectedImagePath}" HeightRequest="250" Aspect="AspectFill" />
             </Frame>
-            <Button Text="📷 Update Photo" Command="{Binding TakePhotoCommand}" 
+            <Button Text="📷 Update Photo" Command="{Binding TakePhotoCommand}"
                     BackgroundColor="#4B5563" TextColor="White" />
 
-            <!-- Editable Status/Date/Notes -->
-            <BoxView HeightRequest="1" Color="#E5E7EB" Margin="0,10" />
+            <!-- Maintenance staff fields -->
+            <VerticalStackLayout Spacing="15" IsVisible="{Binding IsMaintenanceStaff}">
+                <BoxView HeightRequest="1" Color="#E5E7EB" Margin="0,10" />
 
-            <VerticalStackLayout Spacing="5">
-                <Label Text="Current Status" FontAttributes="Bold" FontSize="14" />
-                <Picker ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding SelectedStatus}" 
-                        BackgroundColor="White" />
+                <Grid ColumnDefinitions="*, *" ColumnSpacing="15">
+                    <VerticalStackLayout Grid.Column="0" Spacing="5">
+                        <Label Text="Status" FontAttributes="Bold" FontSize="14" />
+                        <Picker ItemsSource="{Binding StatusOptions}" SelectedItem="{Binding SelectedStatus}" BackgroundColor="White" />
+                    </VerticalStackLayout>
+
+                    <VerticalStackLayout Grid.Column="1" Spacing="5">
+                        <Label Text="Priority" FontAttributes="Bold" FontSize="14" />
+                        <Picker ItemsSource="{Binding PriorityOptions}" SelectedItem="{Binding SelectedPriority}" BackgroundColor="White" />
+                    </VerticalStackLayout>
+                </Grid>
+
+                <VerticalStackLayout Spacing="5">
+                    <Label Text="Maintenance Notes (Internal)" FontAttributes="Bold" FontSize="14" />
+                    <Editor Text="{Binding AdminNotes}" HeightRequest="120" BackgroundColor="White"
+                            Placeholder="Notes for the repair team..." />
+                </VerticalStackLayout>
             </VerticalStackLayout>
 
-            <VerticalStackLayout Spacing="5">
-                <Label Text="Due Date" FontAttributes="Bold" FontSize="14" />
-                <DatePicker Date="{Binding DueDate}" BackgroundColor="White" />
-            </VerticalStackLayout>
-
-            <VerticalStackLayout Spacing="5">
-                <Label Text="Admin Notes" FontAttributes="Bold" FontSize="14" />
-                <Editor Text="{Binding AdminNotes}" HeightRequest="120" BackgroundColor="White" 
-                        Placeholder="Enter updates or internal notes..." />
-            </VerticalStackLayout>
-
-            <Button Text="Save Changes" Command="{Binding SaveChangesCommand}" 
-                    BackgroundColor="#CC0000" TextColor="White" FontSize="18" 
+            <Button Text="Save Changes" Command="{Binding SaveChangesCommand}"
+                    BackgroundColor="#CC0000" TextColor="White" FontSize="18"
                     Padding="15" Margin="0,20,0,0" />
 
         </VerticalStackLayout>

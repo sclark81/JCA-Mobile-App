@@ -7,10 +7,10 @@ using Microsoft.Maui.Controls;
 using Microsoft.Maui.Devices;
 using Microsoft.Maui.Storage;
 using Microsoft.Maui.ApplicationModel;
-using Firebase;
 
 
 #if ANDROID || IOS
+using Firebase;
 using Plugin.Firebase.CloudMessaging;
 using Plugin.Firebase.CloudMessaging.EventArgs;
 #endif

@@ -12,9 +12,14 @@ using Microsoft.Maui.Storage;
 
 namespace JCA.Mobile.ViewModels
 {
+    /// <summary>
+    /// Everyone gets the fields on the web Submit page (campus, room, category, optional due date,
+    /// details, photo). Maintenance staff, Network Admins and Directors can also set the priority.
+    /// </summary>
     public partial class CreateTicketViewModel : ObservableObject
     {
         private readonly MaintenanceService _service;
+        private readonly AuthService _authService;
 
         [ObservableProperty]
         private string details = string.Empty;
@@ -29,10 +34,13 @@ namespace JCA.Mobile.ViewModels
         private MaintenanceCategory selectedCategory = MaintenanceCategory.Other;
 
         [ObservableProperty]
-        private TicketPriority selectedPriority = TicketPriority.Medium;
+        private TicketPriority selectedPriority = TicketPriority.Low;
 
         [ObservableProperty]
-        private DateTime dueDate = DateTime.Now.AddDays(7);
+        private bool hasDueDate;
+
+        [ObservableProperty]
+        private DateTime dueDate = DateTime.Today.AddDays(7);
 
         [ObservableProperty]
         private string? imagePath;
@@ -43,13 +51,23 @@ namespace JCA.Mobile.ViewModels
         [ObservableProperty]
         private bool isBusy;
 
+        [ObservableProperty]
+        private bool isMaintenanceStaff;
+
         public List<Campus> CampusOptions { get; } = Enum.GetValues(typeof(Campus)).Cast<Campus>().ToList();
         public List<MaintenanceCategory> CategoryOptions { get; } = Enum.GetValues(typeof(MaintenanceCategory)).Cast<MaintenanceCategory>().ToList();
         public List<TicketPriority> PriorityOptions { get; } = Enum.GetValues(typeof(TicketPriority)).Cast<TicketPriority>().ToList();
 
-        public CreateTicketViewModel(MaintenanceService service)
+        public CreateTicketViewModel(MaintenanceService service, AuthService authService)
         {
             _service = service;
+            _authService = authService;
+            Task _ = LoadRoleAsync();
+        }
+
+        private async Task LoadRoleAsync()
+        {
+            IsMaintenanceStaff = await _authService.IsMaintenanceStaffAsync();
         }
 
         [RelayCommand]
@@ -72,24 +90,30 @@ namespace JCA.Mobile.ViewModels
         [RelayCommand]
         public async Task SaveTicketAsync()
         {
-            if (string.IsNullOrWhiteSpace(Details) || string.IsNullOrEmpty(Room))
+            if (string.IsNullOrWhiteSpace(Details) || string.IsNullOrWhiteSpace(Room))
             {
                 await Shell.Current.DisplayAlert("Validation", "Please provide both details and a room/location.", "OK");
                 return;
             }
 
             IsBusy = true;
+
+            // The server replaces the submitter with the signed-in user from the token,
+            // but the fields are [Required] on the server model, so they can't be empty.
+            string email = await _authService.GetUserEmailAsync();
+            string name = await _authService.GetUserNameAsync();
+
             MaintenanceTicket newTicket = new MaintenanceTicket
-            { 
+            {
                 Details = Details,
                 Room = Room,
                 Campus = SelectedCampus,
                 Category = SelectedCategory,
-                Priority = SelectedPriority,
-                DueDate = DueDate,
+                Priority = IsMaintenanceStaff ? SelectedPriority : TicketPriority.Low,
+                DueDate = HasDueDate ? DueDate : null,
                 ImagePath = ImagePath,
-                SubmittedBy = "Maintenance App", 
-                SubmittedEmail = "utility@jcadm.org",
+                SubmittedBy = string.IsNullOrEmpty(name) ? "Mobile App" : name,
+                SubmittedEmail = string.IsNullOrEmpty(email) ? "unknown" : email,
                 DateSubmitted = DateTime.Now,
                 Status = TicketStatus.Open
             };

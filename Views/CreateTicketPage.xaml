@@ -28,17 +28,19 @@
                 </VerticalStackLayout>
             </Grid>
 
-            <Grid ColumnDefinitions="*, *" ColumnSpacing="15">
-                <VerticalStackLayout Grid.Column="0" Spacing="5">
-                    <Label Text="Priority" FontAttributes="Bold" FontSize="14" />
-                    <Picker ItemsSource="{Binding PriorityOptions}" SelectedItem="{Binding SelectedPriority}" BackgroundColor="White" />
-                </VerticalStackLayout>
+            <!-- Priority: maintenance staff only (not on the web Submit page) -->
+            <VerticalStackLayout Spacing="5" IsVisible="{Binding IsMaintenanceStaff}">
+                <Label Text="Priority" FontAttributes="Bold" FontSize="14" />
+                <Picker ItemsSource="{Binding PriorityOptions}" SelectedItem="{Binding SelectedPriority}" BackgroundColor="White" />
+            </VerticalStackLayout>
 
-                <VerticalStackLayout Grid.Column="1" Spacing="5">
-                    <Label Text="Due Date" FontAttributes="Bold" FontSize="14" />
-                    <DatePicker Date="{Binding DueDate}" BackgroundColor="White" />
-                </VerticalStackLayout>
-            </Grid>
+            <VerticalStackLayout Spacing="5">
+                <HorizontalStackLayout Spacing="5">
+                    <CheckBox IsChecked="{Binding HasDueDate}" VerticalOptions="Center" />
+                    <Label Text="Set a due date (optional)" FontAttributes="Bold" FontSize="14" VerticalOptions="Center" />
+                </HorizontalStackLayout>
+                <DatePicker Date="{Binding DueDate}" IsVisible="{Binding HasDueDate}" BackgroundColor="White" />
+            </VerticalStackLayout>
 
             <VerticalStackLayout Spacing="5">
                 <Label Text="Details" FontAttributes="Bold" FontSize="14" />

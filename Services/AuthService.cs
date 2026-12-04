@@ -133,9 +133,7 @@ namespace JCA.Mobile.Services
         {
             if (await IsTokenValidAsync())
             {
-                string token = await SecureStorage.GetAsync(AccessTokenKey) ?? string.Empty;
-                Debug.WriteLine($"Access token is valid: {token}");
-                return token;
+                return await SecureStorage.GetAsync(AccessTokenKey) ?? string.Empty;
             }
 
             // Try to refresh
@@ -300,11 +298,23 @@ namespace JCA.Mobile.Services
 
             JwtSecurityToken jwt = handler.ReadJwtToken(accessToken);
             List<string> roles = jwt.Claims
-                .Where(c => c.Type == ClaimTypes.Role)
+                .Where(c => c.Type == ClaimTypes.Role || c.Type == "role")
                 .Select(c => c.Value)
                 .ToList();
 
             return roles;
+        }
+
+        /// <summary>
+        /// Groups that can see and edit every field on a maintenance ticket.
+        /// Must match IsMaintenanceStaff in Jaguar-Tools' MobileMaintenanceController.
+        /// </summary>
+        private static readonly string[] MaintenanceStaffRoles = { "Maintenance", "Network Admin", "Directors" };
+
+        public async Task<bool> IsMaintenanceStaffAsync()
+        {
+            IList<string> roles = await GetUserRolesAsync();
+            return roles.Any(r => MaintenanceStaffRoles.Contains(r));
         }
     }
 }

@@ -21,9 +21,15 @@ namespace JCA.Mobile.ViewModels
         [ObservableProperty]
         private bool isRefreshing;
 
-        public MaintenanceViewModel(MaintenanceService service)
+        [ObservableProperty]
+        private bool isMaintenanceStaff;
+
+        private readonly AuthService _authService;
+
+        public MaintenanceViewModel(MaintenanceService service, AuthService authService)
         {
             _service = service;
+            _authService = authService;
             Task _ = LoadTicketsAsync();
         }
 
@@ -31,6 +37,7 @@ namespace JCA.Mobile.ViewModels
         public async Task LoadTicketsAsync()
         {
             IsRefreshing = true;
+            IsMaintenanceStaff = await _authService.IsMaintenanceStaffAsync();
             List<MaintenanceTicket> data = await _service.GetTicketsAsync();
             
             MainThread.BeginInvokeOnMainThread(() =>
