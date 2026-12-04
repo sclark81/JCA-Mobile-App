@@ -4,6 +4,7 @@
              xmlns:vm="clr-namespace:JCA.Mobile.ViewModels"
              xmlns:models="clr-namespace:JCA.Mobile.Models"
              x:Class="JCA.Mobile.Views.MaintenancePage"
+             x:DataType="vm:MaintenanceViewModel"
              Title="Maintenance Tickets"
              BackgroundColor="#F7F5F0">
 
@@ -18,7 +19,7 @@
                     <Frame Margin="0,0,0,10" Padding="15" CornerRadius="10" HasShadow="True">
                         <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto, Auto">
                             <Grid.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MaintenanceViewModel}}, Path=GoToDetailsCommand}" 
+                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MaintenanceViewModel}}, Path=GoToDetailsCommand, x:DataType=vm:MaintenanceViewModel}" 
                                                       CommandParameter="{Binding .}" />
                             </Grid.GestureRecognizers>
                             <VerticalStackLayout Grid.Column="0">
@@ -30,7 +31,7 @@
                             <VerticalStackLayout Grid.Column="1" HorizontalOptions="End">
                                 <Label Text="{Binding Status}" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="End" />
                                 <Label Text="{Binding Priority}" FontSize="11" TextColor="{Binding PriorityColor}" HorizontalTextAlignment="End"
-                                       IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:MaintenanceViewModel}}, Path=IsMaintenanceStaff}" />
+                                       IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:MaintenanceViewModel}}, Path=IsMaintenanceStaff, x:DataType=vm:MaintenanceViewModel}" />
                             </VerticalStackLayout>
                             
                             <Label Grid.Row="1" Grid.ColumnSpan="2" Margin="0,10,0,0"

@@ -166,9 +166,10 @@ namespace JCA.Mobile.Services
 
             MainThread.BeginInvokeOnMainThread(async () =>
             {
-                if (Application.Current?.MainPage != null)
+                Page? page = Application.Current?.Windows.FirstOrDefault()?.Page;
+                if (page != null)
                 {
-                    bool navigate = await Application.Current.MainPage.DisplayAlert(
+                    bool navigate = await page.DisplayAlertAsync(
                         title, body, "View", "Dismiss");
 
                     if (navigate)

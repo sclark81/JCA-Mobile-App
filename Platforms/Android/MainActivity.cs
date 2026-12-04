@@ -14,14 +14,11 @@ public class MainActivity : MauiAppCompatActivity
 {
     protected override void OnCreate(Bundle? savedInstanceState)
     {
+        // Firebase itself is initialized by CrossFirebase.Initialize in MauiProgram's
+        // OnCreate lifecycle event, which runs inside base.OnCreate.
         base.OnCreate(savedInstanceState);
 
-        if (FirebaseApp.GetApps(this).Count == 0)
-        {
-            FirebaseApp.InitializeApp(this);
-        }
-
-        // 2. Register Android 8.0+ Notification Channel
+        // Register Android 8.0+ Notification Channel
         CreateNotificationChannel();
 
         // Pass the Android Intent context to FCM
@@ -44,7 +41,7 @@ public class MainActivity : MauiAppCompatActivity
 
     private void CreateNotificationChannel()
     {
-        if (Build.VERSION.SdkInt >= BuildVersionCodes.O)
+        if (OperatingSystem.IsAndroidVersionAtLeast(26))
         {
             var channelId = "default_channel";
             var channelName = "General Notifications";

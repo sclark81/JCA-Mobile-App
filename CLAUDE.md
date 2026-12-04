@@ -1,6 +1,8 @@
 # JCA Mobile App
 
-.NET MAUI app (`net9.0-android` today; iOS code paths exist but aren't built). MVVM with CommunityToolkit.Mvvm, Newtonsoft.Json for serialization, Firebase Cloud Messaging for push.
+.NET MAUI app targeting **iOS and Android**. Today the csproj builds `net10.0-android` only; `net10.0-ios` gets added once the Mac build host is set up. MVVM with CommunityToolkit.Mvvm, Newtonsoft.Json for serialization, Firebase Cloud Messaging (Plugin.Firebase 4.x) for push. Package / bundle ID is `com.jca.mobileapp` (from `ApplicationId`; don't set `package` in `AndroidManifest.xml`).
+
+Pages use compiled bindings (`x:DataType`); keep them on new pages and data templates. Every change should work on both iOS and Android.
 
 ## Relationship to Jaguar-Tools
 

@@ -129,7 +129,7 @@ namespace JCA.Mobile.ViewModels
 
             if (string.IsNullOrWhiteSpace(Details) || string.IsNullOrWhiteSpace(Room))
             {
-                await Shell.Current.DisplayAlert("Validation", "Please provide both details and a room/location.", "OK");
+                await Shell.Current.DisplayAlertAsync("Validation", "Please provide both details and a room/location.", "OK");
                 return;
             }
 
@@ -156,7 +156,7 @@ namespace JCA.Mobile.ViewModels
             }
             else
             {
-                await Shell.Current.DisplayAlert("Error", "Failed to update ticket.", "OK");
+                await Shell.Current.DisplayAlertAsync("Error", "Failed to update ticket.", "OK");
             }
         }
     }

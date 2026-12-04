@@ -41,7 +41,8 @@ namespace JCA.Mobile
 #elif ANDROID
                     events.AddAndroid(android => android.OnCreate((activity, _) =>
                     {
-                        CrossFirebase.Initialize(activity);
+                        // Plugin.Firebase 4.x needs a way to find the current activity.
+                        CrossFirebase.Initialize(activity, () => Platform.CurrentActivity!);
                     }));
 #endif
                 });

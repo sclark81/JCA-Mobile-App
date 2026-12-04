@@ -1,6 +1,9 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:JCA.Mobile.ViewModels"
+             xmlns:models="clr-namespace:JCA.Mobile.Models"
              x:Class="JCA.Mobile.Views.MainPage"
+             x:DataType="vm:MainViewModel"
              Title="Joshua Christian Academy"
              BackgroundColor="#F7F5F0">
 
@@ -27,7 +30,7 @@
                             Margin="15,10">
 
                 <CollectionView.ItemTemplate>
-                    <DataTemplate>
+                    <DataTemplate x:DataType="models:Announcement">
                         <Frame Margin="0,0,0,12" 
                                Padding="15" 
                                CornerRadius="15" 
@@ -50,7 +53,7 @@
 
                                 <Button Grid.Column="1" 
                                     Text="✕" 
-                                    Command="{Binding Source={RelativeSource AncestorType={x:Type ContentPage}}, Path=BindingContext.DismissCommand}"
+                                    Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MainViewModel}}, Path=DismissCommand, x:DataType=vm:MainViewModel}"
                                     CommandParameter="{Binding Id}"
                                     BackgroundColor="Transparent"
                                     TextColor="#9CA3AF"
