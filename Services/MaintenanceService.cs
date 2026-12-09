@@ -12,20 +12,31 @@ namespace JCA.Mobile.Services
     public class MaintenanceService
     {
         private readonly HttpClient _httpClient;
-        private readonly string BaseUrl = DeviceInfo.Platform == DevicePlatform.Android
-            ? "http://10.0.2.2:58564/api/mobile/maintenance"
-            : "https://localhost:58563/api/mobile/maintenance";
+        private static string BaseUrl => $"{ApiConfig.BaseUrl}/api/mobile/maintenance";
 
         public MaintenanceService(HttpClient httpClient)
         {
             _httpClient = httpClient;
         }
 
-        public async Task<List<MaintenanceTicket>> GetTicketsAsync()
+        /// <summary>
+        /// Same filters as the web Admin/Maintenance page. The server limits campus and sort to
+        /// Maintenance staff / Network Admins and only returns other users' own tickets.
+        /// </summary>
+        /// <param name="campus">Null for all campuses.</param>
+        /// <param name="showCompleted">False hides completed and cancelled tickets.</param>
+        /// <param name="sortBy">"priority", "duedate" or "category".</param>
+        public async Task<List<MaintenanceTicket>> GetTicketsAsync(Campus? campus = null, bool showCompleted = false, string sortBy = "priority")
         {
             try
             {
-                HttpResponseMessage response = await _httpClient.GetAsync(BaseUrl);
+                string query = $"?showCompleted={showCompleted.ToString().ToLowerInvariant()}&sortBy={Uri.EscapeDataString(sortBy)}";
+                if (campus.HasValue)
+                {
+                    query += $"&campus={(int)campus.Value}";
+                }
+
+                HttpResponseMessage response = await _httpClient.GetAsync(BaseUrl + query);
                 if (response.IsSuccessStatusCode)
                 {
                     string content = await response.Content.ReadAsStringAsync();

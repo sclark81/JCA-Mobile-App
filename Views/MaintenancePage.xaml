@@ -3,56 +3,95 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              xmlns:vm="clr-namespace:JCA.Mobile.ViewModels"
              xmlns:models="clr-namespace:JCA.Mobile.Models"
+             xmlns:toolkit="http://schemas.microsoft.com/dotnet/2022/maui/toolkit"
              x:Class="JCA.Mobile.Views.MaintenancePage"
              x:DataType="vm:MaintenanceViewModel"
              Title="Maintenance Tickets"
              BackgroundColor="#F7F5F0">
 
+    <ContentPage.Resources>
+        <toolkit:IsNotNullConverter x:Key="IsNotNullConverter" />
+    </ContentPage.Resources>
+
     <ContentPage.ToolbarItems>
         <ToolbarItem Text="Add" Command="{Binding GoToCreateTicketCommand}" />
     </ContentPage.ToolbarItems>
 
-    <RefreshView Command="{Binding LoadTicketsCommand}" IsRefreshing="{Binding IsRefreshing}">
-        <CollectionView ItemsSource="{Binding Tickets}" Margin="10">
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="models:MaintenanceTicket">
-                    <Frame Margin="0,0,0,10" Padding="15" CornerRadius="10" HasShadow="True">
-                        <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto, Auto">
-                            <Grid.GestureRecognizers>
-                                <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MaintenanceViewModel}}, Path=GoToDetailsCommand, x:DataType=vm:MaintenanceViewModel}" 
-                                                      CommandParameter="{Binding .}" />
-                            </Grid.GestureRecognizers>
-                            <VerticalStackLayout Grid.Column="0">
-                                <Label Text="{Binding Details}" FontAttributes="Bold" FontSize="16" MaxLines="2" />
-                                <Label Text="{Binding Campus}" FontSize="13" TextColor="#4B5563" />
-                                <Label Text="{Binding Room}" FontSize="13" TextColor="#4B5563" />
-                            </VerticalStackLayout>
-                            
-                            <VerticalStackLayout Grid.Column="1" HorizontalOptions="End">
-                                <Label Text="{Binding Status}" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="End" />
-                                <Label Text="{Binding Priority}" FontSize="11" TextColor="{Binding PriorityColor}" HorizontalTextAlignment="End"
-                                       IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:MaintenanceViewModel}}, Path=IsMaintenanceStaff, x:DataType=vm:MaintenanceViewModel}" />
-                            </VerticalStackLayout>
-                            
-                            <Label Grid.Row="1" Grid.ColumnSpan="2" Margin="0,10,0,0"
-                                   Text="{Binding DateSubmitted, StringFormat='Submitted: {0:MM/dd/yyyy}'}" 
-                                   FontSize="11" TextColor="#9CA3AF" />
-                        </Grid>
-                    </Frame>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-            <CollectionView.EmptyView>
-                <VerticalStackLayout VerticalOptions="Center" 
-                         HorizontalOptions="Center" 
-                         Padding="50" 
-                         Spacing="10">
-                    <Label Text="No open tickets" 
-               FontSize="20" 
-               FontAttributes="Bold" 
-               HorizontalOptions="Center" 
-               TextColor="#1B3A5C" />
+    <Grid RowDefinitions="Auto, *">
+
+        <!-- Filters (same as the web Admin/Maintenance page) -->
+        <VerticalStackLayout Grid.Row="0" Padding="10,10,10,0" Spacing="6">
+            <!-- Campus and sort: maintenance staff only -->
+            <Grid ColumnDefinitions="*, *" ColumnSpacing="10" IsVisible="{Binding IsMaintenanceStaff}">
+                <VerticalStackLayout Grid.Column="0" Spacing="2">
+                    <Label Text="Campus" FontSize="12" FontAttributes="Bold" TextColor="#4B5563" />
+                    <Picker ItemsSource="{Binding CampusOptions}"
+                            ItemDisplayBinding="{Binding Label, x:DataType=vm:CampusFilterOption}"
+                            SelectedItem="{Binding SelectedCampus}"
+                            BackgroundColor="White" />
                 </VerticalStackLayout>
-            </CollectionView.EmptyView>
-        </CollectionView>
-    </RefreshView>
+                <VerticalStackLayout Grid.Column="1" Spacing="2">
+                    <Label Text="Sort by" FontSize="12" FontAttributes="Bold" TextColor="#4B5563" />
+                    <Picker ItemsSource="{Binding SortOptions}"
+                            ItemDisplayBinding="{Binding Label, x:DataType=vm:SortOption}"
+                            SelectedItem="{Binding SelectedSort}"
+                            BackgroundColor="White" />
+                </VerticalStackLayout>
+            </Grid>
+
+            <!-- Show completed: everyone -->
+            <Grid ColumnDefinitions="*, Auto">
+                <Label Text="Show completed tickets" FontSize="14" VerticalOptions="Center" />
+                <Switch Grid.Column="1" IsToggled="{Binding ShowCompleted}" OnColor="#CC0000" />
+            </Grid>
+        </VerticalStackLayout>
+
+        <RefreshView Grid.Row="1" Command="{Binding LoadTicketsCommand}" IsRefreshing="{Binding IsRefreshing}">
+            <CollectionView ItemsSource="{Binding Tickets}" Margin="10">
+                <CollectionView.ItemTemplate>
+                    <DataTemplate x:DataType="models:MaintenanceTicket">
+                        <Frame Margin="0,0,0,10" Padding="15" CornerRadius="10" HasShadow="True">
+                            <Grid ColumnDefinitions="*, Auto" RowDefinitions="Auto, Auto">
+                                <Grid.GestureRecognizers>
+                                    <TapGestureRecognizer Command="{Binding Source={RelativeSource AncestorType={x:Type vm:MaintenanceViewModel}}, Path=GoToDetailsCommand, x:DataType=vm:MaintenanceViewModel}"
+                                                          CommandParameter="{Binding .}" />
+                                </Grid.GestureRecognizers>
+                                <VerticalStackLayout Grid.Column="0">
+                                    <Label Text="{Binding Details}" FontAttributes="Bold" FontSize="16" MaxLines="2" />
+                                    <Label Text="{Binding Campus}" FontSize="13" TextColor="#4B5563" />
+                                    <Label Text="{Binding Room}" FontSize="13" TextColor="#4B5563" />
+                                </VerticalStackLayout>
+
+                                <VerticalStackLayout Grid.Column="1" HorizontalOptions="End">
+                                    <Label Text="{Binding Status}" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="End" />
+                                    <Label Text="{Binding Priority}" FontSize="11" TextColor="{Binding PriorityColor}" HorizontalTextAlignment="End"
+                                           IsVisible="{Binding Source={RelativeSource AncestorType={x:Type vm:MaintenanceViewModel}}, Path=IsMaintenanceStaff, x:DataType=vm:MaintenanceViewModel}" />
+                                </VerticalStackLayout>
+
+                                <Label Grid.Row="1" Grid.Column="0" Margin="0,10,0,0"
+                                       Text="{Binding DateSubmitted, StringFormat='Submitted: {0:MM/dd/yyyy}'}"
+                                       FontSize="11" TextColor="#9CA3AF" />
+                                <Label Grid.Row="1" Grid.Column="1" Margin="0,10,0,0"
+                                       Text="{Binding DueDate, StringFormat='Due: {0:MM/dd/yyyy}'}"
+                                       IsVisible="{Binding DueDate, Converter={StaticResource IsNotNullConverter}}"
+                                       FontSize="11" TextColor="#9CA3AF" HorizontalTextAlignment="End" />
+                            </Grid>
+                        </Frame>
+                    </DataTemplate>
+                </CollectionView.ItemTemplate>
+                <CollectionView.EmptyView>
+                    <VerticalStackLayout VerticalOptions="Center"
+                                         HorizontalOptions="Center"
+                                         Padding="50"
+                                         Spacing="10">
+                        <Label Text="{Binding EmptyMessage}"
+                               FontSize="20"
+                               FontAttributes="Bold"
+                               HorizontalOptions="Center"
+                               TextColor="#1B3A5C" />
+                    </VerticalStackLayout>
+                </CollectionView.EmptyView>
+            </CollectionView>
+        </RefreshView>
+    </Grid>
 </ContentPage>

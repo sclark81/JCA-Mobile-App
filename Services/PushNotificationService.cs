@@ -21,13 +21,7 @@ namespace JCA.Mobile.Services
     {
         private const string FcmTokenKey = "fcm_token";
 
-#if DEBUG
-        private readonly string BaseUrl = DeviceInfo.Platform == DevicePlatform.Android
-          ? "https://10.0.2.2:58563" // Emulator host IP and HTTP port
-         : "https://localhost:58563"; // Standard local PC port
-#else
-        private const string BaseUrl = "https://tools.jcadm.org";
-#endif
+        private static string BaseUrl => ApiConfig.BaseUrl;
 
         private const string RegisterPath = "/api/mobile/device/register";
         private const string UnregisterPath = "/api/mobile/device/unregister";
@@ -39,17 +33,8 @@ namespace JCA.Mobile.Services
         {
             _authService = authService;
 
-#if DEBUG
-            HttpClientHandler sslHandler = new HttpClientHandler
-            {
-                ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true
-            };
-            AuthenticatedHttpClientHandler handler = new AuthenticatedHttpClientHandler(authService, sslHandler);
+            AuthenticatedHttpClientHandler handler = new AuthenticatedHttpClientHandler(authService, ApiConfig.CreateInnerHandler());
             _httpClient = new HttpClient(handler);
-#else
-            AuthenticatedHttpClientHandler handler = new AuthenticatedHttpClientHandler(authService);
-            _httpClient = new HttpClient(handler);
-#endif
         }
 
         /// <summary>
@@ -66,27 +51,28 @@ namespace JCA.Mobile.Services
         }
 
         /// <summary>
-        /// Gets the current FCM token and registers it with the server.
-        /// Call after successful login.
+        /// Asks for notification permission if needed, gets the current FCM token and registers it
+        /// with the server. Call after every successful sign-in (including automatic sign-in at launch):
+        /// it always re-registers, because the server may not have this device's token.
         /// </summary>
         public async Task RefreshDeviceRegistrationAsync()
         {
             try
             {
 #if ANDROID || IOS
+#if ANDROID
+                // Android 13+ needs the user to allow notifications at runtime.
+                PermissionStatus status = await MainThread.InvokeOnMainThreadAsync(
+                    () => Permissions.RequestAsync<Permissions.PostNotifications>());
+                System.Diagnostics.Debug.WriteLine($"FCM: Notification permission {status}.");
+#endif
+                // On iOS this also asks for notification permission.
                 await CrossFirebaseCloudMessaging.Current.CheckIfValidAsync();
                 string fcmToken = await CrossFirebaseCloudMessaging.Current.GetTokenAsync();
 
                 if (string.IsNullOrEmpty(fcmToken))
                 {
                     System.Diagnostics.Debug.WriteLine("FCM: Token is empty, skipping registration.");
-                    return;
-                }
-
-                string? storedToken = await SecureStorage.GetAsync(FcmTokenKey);
-                if (storedToken == fcmToken)
-                {
-                    System.Diagnostics.Debug.WriteLine("FCM: Token unchanged, skipping registration.");
                     return;
                 }
 
@@ -158,43 +144,72 @@ namespace JCA.Mobile.Services
             }
         }
 
+        // Where a tapped notification should take the user. Kept until the user is signed in and
+        // the main tabs are showing, since a tap can launch the app cold onto the login page.
+        private int? _pendingTicketId;
+        private bool _pendingHome;
+
+        /// <summary>
+        /// Opens the screen for a notification the user tapped, once the app is past the login page.
+        /// Called after a tap, and again after sign-in completes.
+        /// </summary>
+        public async Task HandlePendingNavigationAsync()
+        {
+            if (_pendingTicketId == null && !_pendingHome) return;
+
+            Shell? shell = Shell.Current;
+            if (shell == null || !await _authService.IsTokenValidAsync()) return;
+            if (shell.CurrentState.Location.OriginalString.Contains("LoginPage")) return;
+
+            int? ticketId = _pendingTicketId;
+            _pendingTicketId = null;
+            _pendingHome = false;
+
+            if (ticketId.HasValue)
+            {
+                await shell.GoToAsync("//MainPage/Maintenance");
+                await shell.GoToAsync($"MaintenanceDetailPage?id={ticketId.Value}");
+            }
+            else
+            {
+                await shell.GoToAsync("//MainPage/Home");
+            }
+        }
+
 #if ANDROID || IOS
         private void OnNotificationReceived(object? sender, FCMNotificationReceivedEventArgs args)
         {
-            string title = args.Notification?.Title ?? "New Announcement";
-            string body = args.Notification?.Body ?? string.Empty;
-
-            MainThread.BeginInvokeOnMainThread(async () =>
-            {
-                Page? page = Application.Current?.Windows.FirstOrDefault()?.Page;
-                if (page != null)
-                {
-                    bool navigate = await page.DisplayAlertAsync(
-                        title, body, "View", "Dismiss");
-
-                    if (navigate)
-                    {
-                        // TODO: Update route to //AnnouncementsPage once registered in AppShell.xaml
-                        await Shell.Current.GoToAsync("//MainPage");
-                    }
-                }
-            });
+            // While the app is open the plugin still shows the system notification banner,
+            // so there's nothing to do here; tapping the banner goes through OnNotificationTapped.
+            System.Diagnostics.Debug.WriteLine($"FCM: Notification received - {args.Notification?.Title}");
         }
 
         private void OnNotificationTapped(object? sender, FCMNotificationTappedEventArgs args)
         {
-            MainThread.BeginInvokeOnMainThread(async () =>
+            IDictionary<string, string>? data = args.Notification?.Data;
+            if (data != null &&
+                data.TryGetValue("type", out string? type) && type == "maintenance" &&
+                data.TryGetValue("ticketId", out string? idText) && int.TryParse(idText, out int ticketId))
             {
-                // TODO: Update route to //AnnouncementsPage once registered in AppShell.xaml
-                await Shell.Current.GoToAsync("//MainPage");
-            });
+                _pendingTicketId = ticketId;
+            }
+            else
+            {
+                _pendingHome = true;
+            }
+
+            MainThread.BeginInvokeOnMainThread(async () => await HandlePendingNavigationAsync());
         }
 
         private async void OnTokenChanged(object? sender, FCMTokenChangedEventArgs args)
         {
-            System.Diagnostics.Debug.WriteLine("FCM: Token refreshed, re-registering.");
             string newToken = args.Token;
             await SecureStorage.SetAsync(FcmTokenKey, newToken);
+
+            // Before sign-in there's no one to register the token for; sign-in registers it then.
+            if (!await _authService.HasStoredSessionAsync()) return;
+
+            System.Diagnostics.Debug.WriteLine("FCM: Token refreshed, re-registering.");
             await RegisterTokenWithServerAsync(newToken);
         }
 #endif

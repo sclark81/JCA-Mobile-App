@@ -19,11 +19,11 @@
             Route="MainPage"
             Shell.BackgroundColor="{DynamicResource Primary}">
 
-        <Tab Title="Home" Icon="home_icon.png">
+        <Tab Title="Home" Route="Home" Icon="home_icon.png">
             <ShellContent ContentTemplate="{DataTemplate local:MainPage}" />
         </Tab>
 
-        <Tab x:Name="MaintenanceTab" Title="Maintenance" Icon="wrench_icon.png">
+        <Tab x:Name="MaintenanceTab" Title="Maintenance" Route="Maintenance" Icon="wrench_icon.png">
             <ShellContent ContentTemplate="{DataTemplate local:MaintenancePage}" />
         </Tab>
 

@@ -7,11 +7,8 @@ public class AnnouncementService
 {
     private readonly HttpClient _httpClient;
     private AuthService _authentication;
-    private readonly string BaseUrl = DeviceInfo.Platform == DevicePlatform.Android
-         ? "https://10.0.2.2:58563/api/mobile/announcement" // Emulator host IP and HTTP port
-        : "https://localhost:58563/api/mobile/announcement"; // Standard local PC port
+    private static string BaseUrl => $"{ApiConfig.BaseUrl}/api/mobile/announcement";
 
-    //private readonly string BaseUrl = "https://tools.jcadm.org/api/mobile/announcement";
     public AnnouncementService(HttpClient httpClient, AuthService authentication)
     {
         _httpClient = httpClient;

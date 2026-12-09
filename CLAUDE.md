@@ -35,8 +35,10 @@ Models in `Models/` mirror the server's `Data/Models/` classes as JSON contracts
 
 ## Known quirks
 
-- Base URLs are hard-coded per service and currently mixed: `AuthService`/`PushNotificationService` point at production, while `AnnouncementService`/`MaintenanceService` point at localhost (and `MaintenanceService` uses `http://…:58564` on Android). Check these before testing against a given server.
-- DEBUG builds disable TLS certificate validation (`ServerCertificateCustomValidationCallback => true`) for the local dev cert. Never let that reach Release.
+- The server address comes from `Services/ApiConfig.cs` only. Release always uses production; Debug uses production unless `ApiConfig.UseLocalServer` is set to true. Build every `HttpClient` on `ApiConfig.CreateInnerHandler()`.
+- Certificate validation is skipped only in a Debug build with `UseLocalServer` on (for the local dev cert). Never let that reach Release.
+- Android Release builds a signed APK that's sideloaded from the tools site's `/MobileApp` page (Jaguar-Tools serves `{ContentRoot}/Downloads/jca-mobile.apk`). Signing uses `%USERPROFILE%\keystores\jca-mobile.keystore`, alias `jca-mobile`, password in the `JCA_KEYSTORE_PASS` env var. Bump `ApplicationVersion` for every release.
+- Push payloads carry `type` (`announcement` / `maintenance`) and `ticketId`; `PushNotificationService` routes taps on those. Android notifications use the `default_channel` channel created in `MainActivity`.
 - `.UseFirebase()` is commented out in `MauiProgram.cs`; Firebase is initialized via lifecycle events instead.
 
 ## Code conventions

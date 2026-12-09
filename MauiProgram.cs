@@ -25,11 +25,7 @@ namespace JCA.Mobile
                 .UseMauiApp<App>()
                 .UseMauiCommunityToolkit()
                 //.UseFirebase()
-                .ConfigureFonts(fonts =>
-                {
-                    fonts.AddFont("OpenSans-Regular.ttf", "OpenSansRegular");
-                    fonts.AddFont("OpenSans-Semibold.ttf", "OpenSansSemibold");
-                })
+                // No custom fonts: the OpenSans files were never added, so the platform font is used.
                 .ConfigureLifecycleEvents(events =>
                 {
 #if IOS
@@ -54,41 +50,19 @@ namespace JCA.Mobile
             //builder.Services.AddSingleton<ThemeService>();
             builder.Services.AddSingleton<AuthService>();
             builder.Services.AddSingleton<PushNotificationService>();
-#if DEBUG
+            // Server address and certificate handling live in ApiConfig.
             builder.Services.AddSingleton<AnnouncementService>(sp =>
             {
                 AuthService authService = sp.GetRequiredService<AuthService>();
-                HttpClientHandler sslHandler = new HttpClientHandler
-                {
-                    ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true
-                };
-                AuthenticatedHttpClientHandler handler = new AuthenticatedHttpClientHandler(authService, sslHandler);
+                AuthenticatedHttpClientHandler handler = new AuthenticatedHttpClientHandler(authService, ApiConfig.CreateInnerHandler());
                 return new AnnouncementService(new HttpClient(handler), authService);
             });
             builder.Services.AddSingleton<MaintenanceService>(sp =>
             {
                 AuthService authService = sp.GetRequiredService<AuthService>();
-                HttpClientHandler sslHandler = new HttpClientHandler
-                {
-                    ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true
-                };
-                AuthenticatedHttpClientHandler handler = new AuthenticatedHttpClientHandler(authService, sslHandler);
+                AuthenticatedHttpClientHandler handler = new AuthenticatedHttpClientHandler(authService, ApiConfig.CreateInnerHandler());
                 return new MaintenanceService(new HttpClient(handler));
             });
-#else
-        builder.Services.AddSingleton<AnnouncementService>(sp =>
-        {
-            AuthService authService = sp.GetRequiredService<AuthService>();
-            AuthenticatedHttpClientHandler handler = new AuthenticatedHttpClientHandler(authService);
-            return new AnnouncementService(new HttpClient(handler), authService);
-        });
-        builder.Services.AddSingleton<MaintenanceService>(sp =>
-        {
-            AuthService authService = sp.GetRequiredService<AuthService>();
-            AuthenticatedHttpClientHandler handler = new AuthenticatedHttpClientHandler(authService);
-            return new MaintenanceService(new HttpClient(handler));
-        });
-#endif
 
             // Register Shell
             builder.Services.AddTransient<AppShell>();

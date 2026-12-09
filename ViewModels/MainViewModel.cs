@@ -10,6 +10,7 @@ namespace JCA.Mobile.ViewModels;
 public partial class MainViewModel : ObservableObject
 {
     private readonly AnnouncementService _announcementService;
+    private readonly AuthService _authService;
 
     [ObservableProperty]
     private ObservableCollection<Announcement> announcements = new();
@@ -19,10 +20,13 @@ public partial class MainViewModel : ObservableObject
 
     public ICommand RefreshCommand { get; }
     public ICommand DismissCommand { get; }
+    public ICommand SignOutCommand { get; }
 
-    public MainViewModel(AnnouncementService announcementService)
+    public MainViewModel(AnnouncementService announcementService, AuthService authService)
     {
         _announcementService = announcementService;
+        _authService = authService;
+        SignOutCommand = new AsyncRelayCommand(SignOutAsync);
         RefreshCommand = new AsyncRelayCommand(LoadAnnouncementsAsync);
         DismissCommand = new RelayCommand<int>(OnDismiss);
         _ = LoadAnnouncementsAsync();
@@ -43,6 +47,16 @@ public partial class MainViewModel : ObservableObject
         });
 
         IsRefreshing = false;
+    }
+
+    private async Task SignOutAsync()
+    {
+        bool confirm = await Shell.Current.DisplayAlertAsync("Sign out", "Sign out of JCA Mobile? You won't get notifications until you sign in again.", "Sign out", "Cancel");
+        if (!confirm) return;
+
+        // Also removes this device's push registration on the server.
+        await _authService.LogoutAsync();
+        await Shell.Current.GoToAsync("//LoginPage");
     }
 
     private void OnDismiss(int id)

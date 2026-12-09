@@ -13,7 +13,7 @@
                              VerticalOptions="End"
                              HorizontalOptions="Center"
                              Spacing="10">
-            <Image Source="jca_icon.png"
+            <Image Source="jca_logo.png"
                    HeightRequest="120"
                    WidthRequest="120"
                    HorizontalOptions="Center" />

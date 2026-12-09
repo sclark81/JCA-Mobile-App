@@ -7,6 +7,10 @@
              Title="Joshua Christian Academy"
              BackgroundColor="#F7F5F0">
 
+    <ContentPage.ToolbarItems>
+        <ToolbarItem Text="Sign out" Command="{Binding SignOutCommand}" />
+    </ContentPage.ToolbarItems>
+
     <Grid RowDefinitions="Auto, *">
         <!-- Header: Jaguar Theme (Navy & Gold) -->
         <!--ContentView Grid.Row="0" Padding="25,30,25,20" BackgroundColor="#CC0000">

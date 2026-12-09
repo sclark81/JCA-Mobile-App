@@ -29,6 +29,6 @@ namespace JCA.Mobile.Models
         // Added for easy access in the app
         public string FullImagePath => string.IsNullOrEmpty(ImagePath) 
             ? "placeholder_image.png" 
-            : $"https://tools.jcadm.org{ImagePath}"; // Update with actual prod domain later
+            : JCA.Mobile.Services.ApiConfig.ToAbsoluteUrl(ImagePath);
     }
 }

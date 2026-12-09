@@ -4,5 +4,21 @@
 	<uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 	<uses-permission android:name="android.permission.INTERNET" />
 	<uses-permission android:name="android.permission.CAMERA" />
-	<application android:allowBackup="true" android:supportsRtl="true" android:label="JCA Tools" android:usesCleartextTraffic="true" android:icon="@mipmap/jca_icon"></application>
+	<!-- Android 13+: asked for at runtime by PushNotificationService -->
+	<uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+
+	<queries>
+		<!-- Lets MediaPicker find the camera app on Android 11+ -->
+		<intent>
+			<action android:name="android.media.action.IMAGE_CAPTURE" />
+		</intent>
+		<!-- Lets WebAuthenticator find a Custom Tabs browser on Android 11+. Without it sign-in
+		     opens in full Chrome, which never hands the com.jca.mobileapp:// callback back to the app. -->
+		<intent>
+			<action android:name="android.support.customtabs.action.CustomTabsService" />
+		</intent>
+	</queries>
+
+	<!-- All server traffic is HTTPS (see Services/ApiConfig.cs), so cleartext is not allowed. -->
+	<application android:allowBackup="true" android:supportsRtl="true" android:label="JCA Tools" android:usesCleartextTraffic="false" android:icon="@mipmap/jca_icon"></application>
 </manifest>

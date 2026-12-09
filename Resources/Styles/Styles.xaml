@@ -3,6 +3,5 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
     <Style TargetType="Label">
         <Setter Property="TextColor" Value="{StaticResource Gray600}" />
-        <Setter Property="FontFamily" Value="OpenSansRegular" />
     </Style>
 </ResourceDictionary>

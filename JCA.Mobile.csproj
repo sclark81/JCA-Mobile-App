@@ -15,10 +15,33 @@
 		<ApplicationDisplayVersion>1.0</ApplicationDisplayVersion>
 		<ApplicationVersion>1</ApplicationVersion>
 		<AndroidManifestMerger>manifestmerger.jar</AndroidManifestMerger>
+		<!-- Compile bindings that set Source= too (they all declare x:DataType). -->
+		<MauiEnableXamlCBindingWithSourceCompilation>true</MauiEnableXamlCBindingWithSourceCompilation>
 
 		<!-- Minimums required by Plugin.Firebase 4.x -->
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">23.0</SupportedOSPlatformVersion>
 		<SupportedOSPlatformVersion Condition="$([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'ios'">15.0</SupportedOSPlatformVersion>
+	</PropertyGroup>
+
+	<!--
+		Android Release: a signed APK for downloading from the tools site (sideloading).
+		Bump ApplicationVersion (and ApplicationDisplayVersion) for every release, or Android
+		won't install it over the previous one. Always sign with the same keystore, or users
+		have to uninstall first. Keep the keystore and its password backed up somewhere safe.
+
+		The keystore lives outside the repo; the password comes from the JCA_KEYSTORE_PASS
+		environment variable. Without the keystore, Release falls back to the debug key.
+	-->
+	<PropertyGroup Condition="'$(Configuration)' == 'Release' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android'">
+		<AndroidPackageFormats>apk</AndroidPackageFormats>
+		<JcaKeystorePath Condition="'$(JcaKeystorePath)' == ''">$(USERPROFILE)\keystores\jca-mobile.keystore</JcaKeystorePath>
+	</PropertyGroup>
+	<PropertyGroup Condition="'$(Configuration)' == 'Release' And $([MSBuild]::GetTargetPlatformIdentifier('$(TargetFramework)')) == 'android' And Exists('$(JcaKeystorePath)')">
+		<AndroidKeyStore>true</AndroidKeyStore>
+		<AndroidSigningKeyStore>$(JcaKeystorePath)</AndroidSigningKeyStore>
+		<AndroidSigningKeyAlias>jca-mobile</AndroidSigningKeyAlias>
+		<AndroidSigningStorePass>env:JCA_KEYSTORE_PASS</AndroidSigningStorePass>
+		<AndroidSigningKeyPass>env:JCA_KEYSTORE_PASS</AndroidSigningKeyPass>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -30,6 +53,8 @@
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />
+		<!-- The logo source is 6250px; render it at a sensible size. -->
+		<MauiImage Update="Resources\Images\jca_logo.png" BaseSize="240,240" />
 
 		<!-- Custom Fonts -->
 		<MauiFont Include="Resources\Fonts\*" />

@@ -81,7 +81,7 @@ namespace JCA.Mobile.ViewModels
                 if (serverPath != null)
                 {
                     ImagePath = serverPath;
-                    PreviewImage = $"https://tools.jcadm.org{serverPath}";
+                    PreviewImage = ApiConfig.ToAbsoluteUrl(serverPath);
                 }
                 IsBusy = false;
             }

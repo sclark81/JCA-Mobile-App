@@ -21,11 +21,7 @@ namespace JCA.Mobile.Services
         private const string TokenExpiryKey = "token_expiry";
         private const string FcmTokenKey = "fcm_token";
 
-        private const string BaseUrl = "https://tools.jcadm.org";
-
-        //private readonly string BaseUrl = DeviceInfo.Platform == DevicePlatform.Android
-        // ? "https://10.0.2.2:58563" // Emulator host IP and HTTP port
-        //: "https://localhost:58563"; // Standard local PC port
+        private static string BaseUrl => ApiConfig.BaseUrl;
 
         private const string LoginPath = "/api/auth/mobile-login";
         private const string RefreshPath = "/api/auth/refresh";
@@ -37,15 +33,7 @@ namespace JCA.Mobile.Services
 
         public AuthService()
         {
-#if DEBUG
-            HttpClientHandler handler = new HttpClientHandler
-            {
-                ServerCertificateCustomValidationCallback = (message, cert, chain, errors) => true
-            };
-            _httpClient = new HttpClient(handler);
-#else
-            _httpClient = new HttpClient();
-#endif
+            _httpClient = new HttpClient(ApiConfig.CreateInnerHandler());
         }
 
         public bool IsAuthenticated
@@ -55,6 +43,13 @@ namespace JCA.Mobile.Services
                 string storedToken = SecureStorage.GetAsync(AccessTokenKey).Result ?? string.Empty;
                 return !string.IsNullOrEmpty(storedToken);
             }
+        }
+
+        /// <summary>True when a refresh token is stored, i.e. the user signed in before and hasn't signed out.</summary>
+        public async Task<bool> HasStoredSessionAsync()
+        {
+            string? refreshToken = await SecureStorage.GetAsync(RefreshTokenKey);
+            return !string.IsNullOrEmpty(refreshToken);
         }
 
         public async Task<bool> IsTokenValidAsync()
