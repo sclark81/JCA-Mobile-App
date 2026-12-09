@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
 	<PropertyGroup>
 		<!-- iOS (net10.0-ios) is added in phase 2, once the Mac build host is set up. -->
@@ -46,7 +46,10 @@
 
 	<ItemGroup>
 		<!-- App Icon Configuration -->
-		<MauiIcon Include="Resources/AppIcon/jca_icon.png" ForegroundFile="Resources/AppIcon/jca_icon.png" ForegroundScale="0.50" Color="#0A0E1A" />
+		<!-- Include is the background layer, ForegroundFile is drawn on top of it. The logo PNG has an
+		     opaque white background, so the background is plain white and the logo is drawn once.
+		     0.65 keeps the whole logo inside Android's adaptive-icon safe zone (round masks included). -->
+		<MauiIcon Include="Resources/AppIcon/jca_icon.svg" ForegroundFile="Resources/AppIcon/jca_icon_fg.png" ForegroundScale="0.65" Color="#FFFFFF" />
 
 		<!-- Splash Screen Configuration -->
 		<MauiSplashScreen Include="Resources\Splash\jca_splash.png" BaseSize="128,128" />
